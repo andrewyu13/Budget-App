@@ -5,6 +5,9 @@
 <title>Budget tracker</title>
 <meta name="claude:search" content="A personal budget tracker laid out like an iPhone app, with Home, Entries, Trends and Settings in a floating liquid glass bar with a soft blue light from above. You slide sideways or tap to change tab, tap the plus button, type an amount and pick a category. Home shows spending, income and net for the month, a savings goal, a spending graph against your average month, and categories. Trends has monthly, annual and all time statistics with a bar chart that builds itself up. Black and grey with blue accents. Also an expense tracker or money diary.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#c4dafa">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#05204a">
+<script>if(window===window.top&&(navigator.standalone||matchMedia('(display-mode:standalone)').matches))document.documentElement.classList.add('installed')</script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--sheet:light-dark(#f2f2f7,#1c1c1e);--cell:light-dark(#fff,#2c2c2e);--ink:light-dark(#000,#fff);--soft:light-dark(#56565c,#a9a9b0);--line:light-dark(#dcdce1,#38383a);--fill:light-dark(#e3e3e9,#39393d);
 /* blue is an accent only: bars, the current tab, links and the Save button. Panels and icons stay grey. */
@@ -141,6 +144,16 @@ body{display:grid;place-items:center;background:light-dark(#d9d9de,#1a1a1c)}
 #island{display:block;position:absolute;z-index:5;top:14px;left:50%;width:124px;height:37px;margin-left:-62px;border-radius:19px;background:#000;pointer-events:none}
 #homebar{display:block;position:absolute;z-index:5;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);pointer-events:none}
 }
+</style>
+<style>
+/* Opened from the Home Screen: iPhone keeps its own strip for the clock and Dynamic Island, and fills it with the page's colour.
+   So the top edge of the app is one flat blue (--edge, the same as theme-color above) that melts into the glow, and no join shows. */
+.installed{--edge:light-dark(#c4dafa,#05204a)}
+.installed,.installed body,.installed #app{background-color:var(--edge)}
+.installed #glow{background:linear-gradient(var(--edge),transparent 130px),radial-gradient(130% 48% at 50% -6%,light-dark(#5aa6ff80,#0a6fff70),light-dark(#5aa6ff38,#0a5ee038) 52%,transparent),var(--bg)}
+.installed #head::before{background:linear-gradient(var(--edge),color-mix(in srgb,var(--edge) 70%,transparent) 50px)}.installed #head.under::before{opacity:1}
+.installed #scrim{background:linear-gradient(transparent,light-dark(#00000040,#00000073) 80px)}
+.installed body::after{content:"";position:fixed;inset:0 0 auto;height:12px;background:var(--edge);-webkit-background-clip:text;background-clip:text;pointer-events:none}
 </style>
 <div id="phone"><div id="screen">
 <div id="app">
