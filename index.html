@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Budget Tracker</title>
-<meta name="claude:search" content="A personal budget tracker laid out like an iPhone app, with Home, Entries, Trends and Settings in a floating liquid glass bar with a soft blue light from above. You slide sideways or tap to change tab, tap the plus button, type an amount and pick a category. Home shows spending, income and net for the month, a savings goal, a spending graph against your average month, and categories. Trends has monthly, annual and all time statistics with a bar chart that builds itself up. Black and grey with blue accents. Also an expense tracker or money diary.">
+<meta name="claude:search" content="A personal budget tracker laid out like an iPhone app, with Home, Entries, Trends and Settings in a floating liquid glass bar with a soft blue light from above. You slide sideways or tap to change tab, tap the plus button, type an amount and pick a category. Home shows spending, income and net for the month, a savings goal, a spending graph against your average month, and categories, plus groups that add up everything spent on one thing, such as a trip. Trends has monthly, annual and all time statistics with a bar chart that builds itself up. Black and grey with blue accents. Also an expense tracker or money diary.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#c4dafa">
@@ -55,6 +55,8 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 <symbol id="i-rest" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 16v4h14v-4"/></symbol>
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M4 14.500h16M10 5v14"/></symbol>
 <symbol id="i-bin" viewBox="0 0 24 24"><path d="M5 7h14M9.500 7V4.500h5V7M7 7l.8 13h8.400L17 7M10.500 11v5M13.500 11v5"/></symbol>
+<symbol id="i-group" viewBox="0 0 24 24"><path d="M4 7.500A1.500 1.500 0 0 1 5.500 6h4l2 2.500h7A1.500 1.500 0 0 1 20 10v7.500a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 17.500z"/></symbol>
+<symbol id="i-tick" viewBox="0 0 24 24"><path d="M6 12.500l4 4 8-9" stroke-width="3"/></symbol>
 </svg>
 
 <style>
@@ -66,7 +68,7 @@ box-shadow:inset 0 1px 1px light-dark(#fff,#ffffff40),inset 0 -6px 12px -8px lig
 .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;background:linear-gradient(135deg,light-dark(#fff,#ffffffa6),light-dark(#ffffff40,#ffffff1a) 32%,light-dark(#ffffff26,#ffffff12) 66%,light-dark(#fff,#ffffff80));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
 .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle 90px at var(--x,50%) var(--y,50%),light-dark(#ffffffd9,#ffffff38),transparent);opacity:0;transition:opacity .5s;pointer-events:none}
 .glass.lit::after{opacity:1;transition-duration:.12s}
-@media(prefers-reduced-transparency:reduce){.glass,.pane,#sheet{background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#glow,#beam{display:none}}
+@media(prefers-reduced-transparency:reduce){.glass,.pane,#sheet,#gsheet{background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#glow,#beam{display:none}}
 /* One light from above, behind the title and the main figures. A fainter one (#beam) sits under the pill and travels with it. */
 #glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 48% at 50% -6%,light-dark(#5aa6ff80,#0a6fff70),light-dark(#5aa6ff38,#0a5ee038) 52%,transparent)}
 #head{position:absolute;inset:0 0 auto;z-index:2;pointer-events:none}#head button{pointer-events:auto}
@@ -101,8 +103,9 @@ main{position:absolute;inset:0;display:flex;overflow:auto hidden;overscroll-beha
 .hero .track{margin-top:16px}
 .io{display:flex;justify-content:space-between;gap:16px;margin-top:8px;font-size:13px;color:var(--soft)}
 .io span{display:flex;align-items:center;gap:6px}.io span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}.io span+span::before{background:light-dark(#c4c4cc,#5b5b60)}
-#goalCard{display:block;width:100%;text-align:left;margin-top:12px;padding:16px 18px}
-#goalCard .hd{display:flex;align-items:center;gap:6px;font-weight:600}#goalCard .hd span:first-child{flex:1}#goalCard svg,.go{width:18px;height:18px;color:var(--soft)}
+#goalCard,#grpCard{display:block;width:100%;text-align:left;margin-top:12px;padding:16px 18px}
+#grpCard{margin-top:28px}#gSum{display:block;font-size:15px;color:var(--soft);margin-top:4px;overflow-wrap:anywhere}
+:is(#goalCard,#grpCard) .hd{display:flex;align-items:center;gap:6px;font-weight:600}#goalCard .hd span:first-child,#grpCard .hd span:first-child{flex:1}#goalCard svg,#grpCard svg,.go{width:18px;height:18px;color:var(--soft)}
 #goalCard .track{margin:10px 0}#goal{display:block;font-size:15px;color:var(--soft)}
 /* The spending graph: the blue line adds up the month on screen, the grey line is an average month. It draws itself from the left, then the dot and figures pop in. */
 #pace{margin-top:12px;padding-top:16px}#pace .hd,#paceV{padding:0 18px}#pace .hd{font-weight:600}
@@ -136,10 +139,10 @@ body{display:grid;place-items:center;background:light-dark(#d9d9de,#1a1a1c)}
 #phone::before,#phone::after{content:"";position:absolute;width:4px;border-radius:2px;background:#4a4a4f}
 #phone::before{left:-5px;top:150px;height:54px;box-shadow:0 68px #4a4a4f}#phone::after{right:-5px;top:176px;height:88px}
 #screen{position:relative;width:100%;height:100%;border-radius:54px;overflow:hidden;overflow:clip;background:var(--bg);container-type:inline-size}
-#screen #app,#screen #scrim,#screen #sheet{position:absolute}
-#screen .page,#screen #fields{scrollbar-width:none}
+#screen #app,#screen :is(#scrim,#gscrim),#screen :is(#sheet,#gsheet){position:absolute}
+#screen .page,#screen :is(#fields,#gfields){scrollbar-width:none}
 #screen #top{padding-top:62px}#screen #app{--gap:36px}
-#screen #sheet{max-height:calc(100% - 62px);padding-bottom:max(var(--kb,0px),34px)}
+#screen :is(#sheet,#gsheet){max-height:calc(100% - 62px);padding-bottom:max(var(--kb,0px),34px)}
 #bar1{display:flex;justify-content:space-between;align-items:center;position:absolute;z-index:3;top:14px;left:44px;right:32px;height:37px;font-size:16px;font-weight:600;pointer-events:none}
 #bar1 svg{width:58px;height:14px;fill:currentColor;stroke:none}
 #island{display:block;position:absolute;z-index:5;top:14px;left:50%;width:124px;height:37px;margin-left:-62px;border-radius:19px;background:#000;pointer-events:none}
@@ -157,7 +160,7 @@ body{display:grid;place-items:center;background:light-dark(#d9d9de,#1a1a1c)}
 @media(orientation:portrait){.installed #top{padding-top:calc(24px + env(safe-area-inset-top,0px))}}
 /* Not position:fixed here: after a rotation iPhone can draw fixed things in one place and feel for taps in another. */
 .installed #app{position:absolute}
-.installed #scrim{background:linear-gradient(transparent,light-dark(#00000040,#00000073) 80px)}
+.installed :is(#scrim,#gscrim){background:linear-gradient(transparent,light-dark(#00000040,#00000073) 80px)}
 .installed body::after{content:"";position:fixed;inset:0 0 auto;height:12px;background:var(--edge);-webkit-background-clip:text;background-clip:text;pointer-events:none}
 </style>
 <div id="phone"><div id="screen">
@@ -183,11 +186,12 @@ body{display:grid;place-items:center;background:light-dark(#d9d9de,#1a1a1c)}
       <div id="paceX" aria-hidden="true"><span id="paceS"></span><span id="paceE"></span></div>
     </div>
   </div>
-  <div><h2>Spending by category</h2><div id="cats" class="card"></div></div>
+  <div><h2>Spending by category</h2><div id="cats" class="card"></div>
+    <button id="grpCard" class="card" aria-haspopup="dialog"><span class="hd"><span>Groups</span><span id="gCount" class="num"></span><svg aria-hidden="true"><use href="#i-right"/></svg></span><span id="gSum"></span></button></div>
 </section></div>
 
 <style>
-#list h2{font-size:15px;font-weight:600;color:var(--soft);letter-spacing:0;margin:20px 4px 8px}#list h2:first-child{margin-top:4px}
+#list h2,#gfields h2{font-size:15px;font-weight:600;color:var(--soft);letter-spacing:0;margin:20px 4px 8px}#list h2:first-child{margin-top:4px}
 .ent{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 18px;text-align:left;position:relative}
 .ent>span:nth-child(2){flex:1;overflow-wrap:anywhere}.ent small{display:block;font-size:15px;color:var(--soft)}
 .ent .num{font-weight:500}.ent .in{color:var(--link)}
@@ -291,14 +295,14 @@ body{display:grid;place-items:center;background:light-dark(#d9d9de,#1a1a1c)}
 </div>
 
 <style>
-#scrim{position:fixed;inset:0;background:light-dark(#00000040,#00000073);opacity:0;transition:opacity .28s}#scrim.on{opacity:1}
-#sheet{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:560px;max-height:calc(100% - var(--vt,0px) - max(10px,env(safe-area-inset-top,0px)));display:flex;background:light-dark(#f3f6fbdb,#1c1c22c4);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);box-shadow:inset 0 1px 1px light-dark(#fff,#ffffff59),inset 0 0 14px light-dark(#ffffff80,#ffffff0f);border-radius:34px 34px 0 0;transform:translateY(100%);transition:transform .42s cubic-bezier(.2,.9,.25,1),padding-bottom .22s ease-out;padding:0 env(safe-area-inset-right,0px) max(var(--kb,0px),env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);outline:0}
-#sheet.on{transform:none}#sheet.drag{transition:none}
-#form{flex:1;display:flex;flex-direction:column}
-#grab{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 16px 0;position:relative;touch-action:none;flex:none}
-#grab::before{content:"";position:absolute;top:6px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:light-dark(#c5c5cb,#5a5a5e)}
-#grab h2{font-size:17px;font-weight:600;grid-column:2}#cancel{justify-self:start;padding:0 8px;margin-left:-4px;color:var(--link);grid-row:1}
-#fields{overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 8px}
+#scrim,#gscrim{position:fixed;inset:0;background:light-dark(#00000040,#00000073);opacity:0;transition:opacity .28s}:is(#scrim,#gscrim).on{opacity:1}
+#sheet,#gsheet{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:560px;max-height:calc(100% - var(--vt,0px) - max(10px,env(safe-area-inset-top,0px)));display:flex;background:light-dark(#f3f6fbdb,#1c1c22c4);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);box-shadow:inset 0 1px 1px light-dark(#fff,#ffffff59),inset 0 0 14px light-dark(#ffffff80,#ffffff0f);border-radius:34px 34px 0 0;transform:translateY(100%);transition:transform .42s cubic-bezier(.2,.9,.25,1),padding-bottom .22s ease-out;padding:0 env(safe-area-inset-right,0px) max(var(--kb,0px),env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);outline:0}
+:is(#sheet,#gsheet).on{transform:none}:is(#sheet,#gsheet).drag{transition:none}
+#form,#gform{flex:1;display:flex;flex-direction:column}
+#grab,#ggrab{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 16px 0;position:relative;touch-action:none;flex:none}
+:is(#grab,#ggrab)::before{content:"";position:absolute;top:6px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:light-dark(#c5c5cb,#5a5a5e)}
+:is(#grab,#ggrab) h2{font-size:17px;font-weight:600;grid-column:2}#cancel,#gBack{justify-self:start;padding:0 8px;margin-left:-4px;color:var(--link);grid-row:1}
+#fields,#gfields{overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 8px}
 .seg{position:relative;display:grid;grid-template-columns:repeat(var(--c,2),minmax(0,1fr));background:light-dark(#78788029,#7676803d);border-radius:24px;padding:3px;box-shadow:inset 0 1px 3px light-dark(#00000014,#0000004d),inset 0 0 0 .5px light-dark(#ffffff80,#ffffff1f)}
 .seg button{position:relative;border-radius:22px;font-size:16px;font-weight:500}.seg button[aria-pressed=true]{text-shadow:.4px 0 currentColor}
 .seg::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/var(--c,2));border-radius:22px;background:light-dark(#ffffffe0,#8e8e9673);box-shadow:inset 0 1px 1px light-dark(#fff,#ffffff80),inset 0 -1px 1px light-dark(#fff,#ffffff33),0 2px 8px #0000002e;transform:translateX(calc(var(--k,0)*100%));transition:transform .45s var(--spring)}
@@ -307,9 +311,29 @@ body{display:grid;place-items:center;background:light-dark(#d9d9de,#1a1a1c)}
 #amount{border:0;background:none;padding:0;font-size:inherit;font-weight:inherit;letter-spacing:inherit;font-variant-numeric:tabular-nums;line-height:1.15;width:calc(var(--n,4) * 1ch + .1em);caret-color:var(--link);outline:0;border-radius:8px}#amount::placeholder{color:var(--soft);opacity:.7}
 .rows{background:light-dark(#ffffffb8,#7676802e);border-radius:18px;overflow:hidden}
 .rows .li+.li::before{display:block}.rows .li:first-child::before{display:none}
-#del{width:100%;margin-top:12px;border-radius:25px;background:light-dark(#ffffffb8,#7676802e);min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:500}#del svg{width:20px;height:20px}
-#act{padding:6px 16px 12px;flex:none}#err{font-weight:600;font-size:15px;text-align:center;padding:2px 0 8px}#err:empty{display:none}
+:is(#del,#gDel){width:100%;margin-top:12px;border-radius:25px;background:light-dark(#ffffffb8,#7676802e);min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:500}:is(#del,#gDel) svg{width:20px;height:20px}
+:is(#act,#gact){padding:6px 16px 12px;flex:none}:is(#err,#gErr){font-weight:600;font-size:15px;text-align:center;padding:2px 0 8px}:is(#err,#gErr):empty{display:none}
+/* Groups: the same kind of sheet, always full height so it stays still when you move around inside it. */
+#gsheet{height:100%}#gfields{flex:1;padding-top:10px;padding-bottom:24px}#ggrab{grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr);gap:8px}
+#gBody>h2:first-child{margin-top:4px}#gTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gEdit{grid-column:3;grid-row:1;justify-self:end;padding:0 8px;margin-right:-4px;color:var(--link)}
+#gsheet .card{background:light-dark(#ffffffb8,#7676802e)}#gsheet .card+.card{margin-top:12px}
+#gBig{display:block;font-size:min(40px,calc((100cqw - 80px) / (var(--n,8) * .59)));line-height:1.25;font-weight:700;letter-spacing:-.025em}#gsheet .net+.net{margin-top:10px;padding-top:10px}
+.ent>svg.go{margin-left:-4px}.tick{width:26px;height:26px;border-radius:50%;border:2px solid light-dark(#a9a9b1,#6d6d74);display:grid;place-items:center;flex:none;color:transparent;transition:background .2s,border-color .2s}.tick svg{width:16px;height:16px}
+[aria-checked=true]>.tick{background:var(--btn);border-color:var(--btn);color:#fff}
+#gsheet #toast{left:16px;right:16px;bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:3}
 </style>
+<div id="gscrim" hidden></div>
+<div id="gsheet" role="dialog" aria-modal="true" aria-labelledby="gTitle" tabindex="-1" hidden>
+<form id="gform" novalidate>
+  <div id="ggrab"><button type="button" id="gBack">Close</button><h2 id="gTitle">Groups</h2><button type="button" id="gEdit">Edit</button></div>
+  <div id="gfields">
+    <div id="gBody"></div>
+    <div id="gName" hidden><div class="rows"><div class="li"><label for="gIn">Name</label><input id="gIn" maxlength="30" autocomplete="off" placeholder="Such as Skiing"></div></div>
+    <button type="button" id="gDel"><svg><use href="#i-bin"/></svg>Delete group</button></div>
+  </div>
+  <div id="gact" hidden><p id="gErr" role="alert"></p><button class="main" id="gSave">Save</button></div>
+</form>
+</div>
 <div id="scrim" hidden></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle" tabindex="-1" hidden>
 <form id="form" novalidate>
@@ -322,6 +346,8 @@ body{display:grid;place-items:center;background:light-dark(#d9d9de,#1a1a1c)}
       <div class="li" id="newCatWrap" hidden><label for="newCat">Name</label><input id="newCat" maxlength="30" autocomplete="off" placeholder="New category"></div>
       <div class="li pick"><label for="date">Date</label><span class="val set" id="dateText" aria-hidden="true"></span><input id="date" type="date"></div>
       <div class="li"><label for="note">Note</label><input id="note" maxlength="80" autocomplete="off" placeholder="Optional"></div>
+      <div class="li pick"><label for="grp">Group</label><span class="val" id="grpText" aria-hidden="true"></span><svg><use href="#i-pick"/></svg><select id="grp"></select></div>
+      <div class="li" id="newGrpWrap" hidden><label for="newGrp">Name</label><input id="newGrp" maxlength="30" autocomplete="off" placeholder="New group"></div>
     </div>
     <button type="button" id="del" hidden><svg><use href="#i-bin"/></svg>Delete entry</button>
   </div>
@@ -344,8 +370,9 @@ const CATS={out:['Groceries','Rent and bills','Eating out','Transport','Shopping
 const ICON={Groceries:'cart','Rent and bills':'home','Eating out':'food',Transport:'bus',Shopping:'bag',Fun:'star',Health:'heart',Other:'dots',Wages:'case',Benefits:'bank',Gift:'gift',Gifts:'gift',Refund:'back'};
 const icon=c=>`<span class="ico"><svg aria-hidden="true"><use href="#i-${Object.hasOwn(ICON,c)?ICON[c]:'tag'}"/></svg></span>`;
 const TABS=['home','entries','trends','settings'];
+let groups=[],gready=false,gdown=false,gKey='';
 let entries=[],settings={currency:'EUR',goal:0,avg:0},store=null,ready=false,busy=false,down=false,catKey='',tab='home',open=false,closing=0;
-let ui={type:'out',cat:'',isNew:false,editing:null,dateSet:false,view:today().slice(0,7),
+let ui={type:'out',cat:'',isNew:false,grp:'',newG:false,editing:null,dateSet:false,view:today().slice(0,7),
   tp:{mode:'month',m:0,y:0,what:'o'}}; // Trends: m and y count from the current month and year, so it always opens on now
 let sel='',bars=[];
 
@@ -365,8 +392,9 @@ const plain=c=>(c/100).toFixed(2);
 function clean(id,o){
   if(!o||typeof o!=='object'||!/^[\w-]{1,60}$/.test(id)||!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(o.date))return null;
   if(!Number.isInteger(o.cents)||o.cents<=0||o.cents>1e11||(o.type!=='in'&&o.type!=='out'))return null;
-  return{id,type:o.type,cents:o.cents,cat:String(o.cat||'Other').slice(0,30),note:String(o.note||'').slice(0,80),date:o.date,at:Number(o.at)||0};
+  return{id,type:o.type,cents:o.cents,cat:String(o.cat||'Other').slice(0,30),note:String(o.note||'').slice(0,80),date:o.date,at:Number(o.at)||0,group:typeof o.group==='string'&&/^[\w-]{1,60}$/.test(o.group)?o.group:''};
 }
+const cleanG=(id,o)=>{const name=typeof o?.name==='string'?o.name.trim().slice(0,30):'';return name&&/^[\w-]{1,60}$/.test(id)?{id,name,at:Number(o.at)||0}:null}; // an entry keeps the id of its group, so a group can be renamed
 const cleanSet=o=>({currency:[...$('cur').options].some(x=>x.value===o?.currency)?o.currency:'EUR',goal:Number.isInteger(o?.goal)&&o.goal>0?o.goal:0,avg:[3,6,12].includes(o?.avg)?o.avg:0}); // avg: how many months back the graph averages, 0 for all
 const body=({id,...r})=>r;
 
@@ -375,31 +403,35 @@ function status(t){$('status').textContent=t||'';$('status').hidden=!t}
 function setReady(){ready=true;mode()}
 async function retry(f){try{return await f()}catch(e){if(e?.code!=='unavailable')throw e;await new Promise(r=>setTimeout(r,600+Math.random()*600));return f()}}
 function localStore(){
-  const K='budget-tracker-v1';let d={entries:{},settings:{}};
+  const K='budget-tracker-v1';let d={entries:{},settings:{},groups:{}};
   try{d=Object.assign(d,JSON.parse(localStorage.getItem(K)||'{}'))}catch{}
-  const load=()=>{entries=Object.entries(d.entries).map(([i,o])=>clean(i,o)).filter(Boolean);settings=cleanSet(d.settings);draw()};
+  const load=()=>{entries=Object.entries(d.entries).map(([i,o])=>clean(i,o)).filter(Boolean);groups=Object.entries(d.groups).map(([i,o])=>cleanG(i,o)).filter(Boolean);gready=true;settings=cleanSet(d.settings);draw()};
   const write=()=>{localStorage.setItem(K,JSON.stringify(d));load()};
-  store={put:async e=>{d.entries[e.id]=body(e);write()},del:async id=>{delete d.entries[id];write()},set:async s=>{d.settings=s;write()}};
+  store={put:async e=>{d.entries[e.id]=body(e);write()},del:async id=>{delete d.entries[id];write()},set:async s=>{d.settings=s;write()},putG:async g=>{d.groups[g.id]=body(g);write()},delG:async id=>{delete d.groups[id];write()}};
   status('');setReady();load();
 }
 async function connect(){
   if(!window.claude?.use){
-    if(/claude/.test(location.hostname))return status('Your entries can\'t be reached right now. Close this page and open it again.');
+    if(/claude/.test(location.hostname))return status('Your entries can\'t be reached right now. Close this page and open it again');
     return localStore();
   }
   let got=false;
-  const slow=setTimeout(()=>status(got?'You may be seeing an older copy. Still trying to update it…':'Still trying to reach your entries. Check your internet connection.'),10000);
-  const fail=()=>{clearTimeout(slow);ready=false;down=true;mode();status('Your entries can\'t be reached right now. Close this page and open it again.')};
+  const slow=setTimeout(()=>status(got?'You may be seeing an older copy. Still trying to update it…':'Still trying to reach your entries. Check your internet connection'),10000);
+  const fail=()=>{clearTimeout(slow);ready=false;down=true;mode();status('Your entries can\'t be reached right now. Close this page and open it again')};
   let db=null;try{db=await window.claude.use('db')}catch{}
   if(!db)return fail();
-  const col=db.collection('entries'),sd=db.doc('settings/main');
-  store={put:e=>retry(()=>col.doc(e.id).set(body(e))),del:id=>retry(()=>col.doc(id).delete()),set:s=>retry(()=>sd.set(s))};
+  const col=db.collection('entries'),gc=db.collection('groups'),sd=db.doc('settings/main');
+  store={put:e=>retry(()=>col.doc(e.id).set(body(e))),del:id=>retry(()=>col.doc(id).delete()),set:s=>retry(()=>sd.set(s)),putG:g=>retry(()=>gc.doc(g.id).set(body(g))),delG:id=>retry(()=>gc.doc(id).delete())};
   col.onSnapshot(s=>{
     if(s.metadata.fromCache&&s.empty&&!got)return;
     got=true;entries=s.docs.map(d=>clean(d.id,d.data())).filter(Boolean);
     if(!s.metadata.fromCache){clearTimeout(slow);status('');setReady()}
     draw();
   },fail);
+  gc.onSnapshot(s=>{
+    if(s.metadata.fromCache&&s.empty&&!gready)return;
+    groups=s.docs.map(d=>cleanG(d.id,d.data())).filter(Boolean);if(!s.metadata.fromCache)gready=true;draw();
+  },()=>{gready=false;gdown=true;draw()});
   sd.onSnapshot(s=>{settings=cleanSet(s.data());draw()},()=>{});
 }
 
@@ -414,7 +446,7 @@ const figures=(w,t)=>{const a=money(t.o),b=money(t.i);text(w+'Out',a);text(w+'In
 function byCat(l){
   const by={};let all=0;for(const e of l)if(e.type==='out'){by[e.cat]=(by[e.cat]||0)+e.cents;all+=e.cents}
   const cs=Object.entries(by).sort((a,b)=>b[1]-a[1]);
-  return cs.length?cs.map(([c,n],x)=>`<div class="cat" style="--n:${x}">${icon(c)}<span class="nm">${esc(c)}</span><span class="num">${esc(money(n))}<small>${Math.round(n/all*100)}%</small></span><span class="track"><i style="width:${n/cs[0][1]*100}%"></i></span></div>`).join(''):'<p class="empty">Your spending by category will show here.</p>';
+  return cs.length?cs.map(([c,n],x)=>`<div class="cat" style="--n:${x}">${icon(c)}<span class="nm">${esc(c)}</span><span class="num">${esc(money(n))}<small>${Math.round(n/all*100)}%</small></span><span class="track"><i style="width:${n/cs[0][1]*100}%"></i></span></div>`).join(''):'<p class="empty">Your spending by category will show here</p>';
 }
 
 // ---------- trends: one month by day, one year by month, or everything by year
@@ -558,7 +590,7 @@ function draw(){
   $('bar').setAttribute('aria-label',none?'Nothing entered yet':'Spent '+money(t.o)+' of '+money(t.i)+' that came in');
   const g=settings.goal,gp=g?Math.max(0,Math.min(100,t.s/g*100)):0;
   text('goalPct',g?Math.floor(gp)+'%':'');$('goalBar').hidden=!g;$('goalBar').firstElementChild.style.width=gp+'%';
-  text('goal',g?(t.s>=g?'You reached your '+money(g)+' goal.':money(g-t.s)+' short of your '+money(g)+' goal.'):ready?'None set. Tap to add one.':'');
+  text('goal',g?(t.s>=g?'You reached your '+money(g)+' goal':money(g-t.s)+' short of your '+money(g)+' goal'):ready?'None set. Tap to add one':'');
 
   pace();
 
@@ -566,17 +598,31 @@ function draw(){
   $('cats').innerHTML=byCat(mine);
   const kh=v+!!entries.length;if(kh!==drawn.h){drawn.h=kh;build('cats')}
   trends();
+  groupCard();
 
   mine.sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
   const days=[];for(const e of mine){if(days.at(-1)?.[0].date!==e.date)days.push([]);days.at(-1).push(e)}
-  $('list').innerHTML=days.length?days.map(l=>`<h2>${esc(dayName(l[0].date,'long'))}</h2><div class="card">`+l.map(e=>`<button class="ent" data-id="${esc(e.id)}">${icon(e.cat)}<span>${esc(e.cat)}${e.note?`<small>${esc(e.note)}</small>`:''}</span><span class="num ${e.type}">${esc(money(e.type==='in'?e.cents:-e.cents,true))}</span></button>`).join('')+'</div>').join(''):`<div class="card"><p class="empty">${ready?'No entries in '+esc(name)+'. Tap Add to put one in.':'Your entries will show here.'}</p></div>`;
+  $('list').innerHTML=days.length?days.map(l=>`<h2>${esc(dayName(l[0].date,'long'))}</h2><div class="card">`+l.map(e=>`<button class="ent" data-id="${esc(e.id)}">${icon(e.cat)}<span>${esc(e.cat)}${e.note?`<small>${esc(e.note)}</small>`:''}</span><span class="num ${e.type}">${esc(money(e.type==='in'?e.cents:-e.cents,true))}</span></button>`).join('')+'</div>').join(''):`<div class="card"><p class="empty">${ready?'No entries in '+esc(name)+'. Tap Add to put one in':'Your entries will show here'}</p></div>`;
 
   if(document.activeElement!==$('goalIn'))$('goalIn').value=settings.goal?plain(settings.goal):'';
   $('avg').value=settings.avg;text('avgText',$('avg').selectedOptions[0].text);
   $('cur').value=settings.currency;text('curText',$('cur').selectedOptions[0].text);
   text('sym',new Intl.NumberFormat(undefined,{style:'currency',currency:settings.currency,currencyDisplay:'narrowSymbol'}).formatToParts(0).find(p=>p.type==='currency').value);
-  fields();
+  fields();if(gopen&&!gbusy)gdraw();
 }
+// ---------- groups: entries from any month, put together under one name. Money in comes off the total.
+const groupOf=id=>groups.find(g=>g.id===id),sameName=(n,not)=>groups.find(g=>g.id!==not&&g.name.toLowerCase()===n.toLowerCase());
+const count=(n,s)=>n+' '+(n===1?s:s==='entry'?'entries':s+'s');
+function sumGroups(){ // each group with its entries and totals, the one used last at the top
+  const m=new Map(groups.map(g=>[g.id,{...g,l:[],i:0,o:0,last:g.at}]));
+  for(const e of entries){const g=m.get(e.group);if(g){g.l.push(e);e.type==='in'?g.i+=e.cents:g.o+=e.cents;g.last=Math.max(g.last,e.at)}}
+  return[...m.values()].sort((a,b)=>b.last-a.last||a.name.localeCompare(b.name));
+}
+function groupCard(){
+  const l=sumGroups().map(g=>g.name),n=l.length;text('gCount',n?String(n):'');
+  text('gSum',n>3?l.slice(0,2).join(', ')+' and '+(n-2)+' more':n>1?l.slice(0,-1).join(', ')+' and '+l[n-1]:n?l[0]:gdown?'Your groups can\'t be reached right now':gready?'No groups made yet':'');
+}
+
 function heading(){
   const m=tab==='home'||tab==='entries',t=tab==='trends',p=ui.tp.mode,unit=t&&p==='year'?'year':'month';
   const was=$('month').textContent,name=m?monthName(ui.view):t?(p==='month'?monthName(span()):p==='year'?span():'All-Time'):'Settings';
@@ -671,7 +717,7 @@ if(document.documentElement.classList.contains('installed')){
 // ---------- every button swells under the finger, then springs back. Full rows sink a little instead.
 {
   const what='button:not(.col):not(#tabs button),.pick',spring='cubic-bezier(.3,1.3,.5,1)';let p=null;
-  const big=b=>b.matches('.li,.ent,#goalCard')?.975:1+Math.min(.12,7/b.offsetWidth);
+  const big=b=>b.matches('.li,.ent,#goalCard,#grpCard')?.975:1+Math.min(.12,7/b.offsetWidth);
   const down=b=>{const a=b.animate([{scale:1},{scale:big(b)}],{duration:130,easing:'ease-out',fill:'forwards'});return a};
   const free=(b,a)=>a.finished.then(()=>{const k=big(b);b.animate([{scale:k},{scale:1-(k-1)*.45,offset:.4},{scale:1+(k-1)*.2,offset:.72},{scale:1}],{duration:460,easing:'ease-out'});a.cancel()}).catch(()=>{});
   const light=(g,e)=>{const r=g.getBoundingClientRect();g.style.setProperty('--x',(e.clientX-r.left)/r.width*100+'%');g.style.setProperty('--y',(e.clientY-r.top)/r.height*100+'%')};
@@ -695,6 +741,10 @@ function fields(force){
   s.value=ui.isNew?'new':ui.cat?'c:'+ui.cat:'';
   text('catText',ui.isNew?'New category':ui.cat||'Choose');$('catText').classList.toggle('set',ui.isNew||!!ui.cat);
   $('newCatWrap').hidden=!ui.isNew;
+  const gs=$('grp'),gl=sumGroups(),gk=JSON.stringify(gl.map(g=>[g.id,g.name])),g=groupOf(ui.grp);
+  if(gk!==gKey&&(force||document.activeElement!==gs)){gKey=gk;gs.replaceChildren(new Option('None',''),...gl.map(g=>new Option(g.name,'g:'+g.id)),new Option('New group…','new'))}
+  gs.value=ui.newG?'new':g?'g:'+g.id:'';text('grpText',ui.newG?'New group':g?g.name:'None');$('grpText').classList.toggle('set',ui.newG||!!g);
+  $('newGrpWrap').hidden=!ui.newG;
   $('tOut').setAttribute('aria-pressed',ui.type==='out');$('tIn').setAttribute('aria-pressed',ui.type==='in');$('tIn').parentNode.style.setProperty('--k',ui.type==='in'?1:0);
   text('dateText',dayName($('date').value||fallback(),'short'));
   $('amt').style.setProperty('--n',Math.max(4,$('amount').value.length)-(/^$|[.,]/.test($('amount').value)?.45:0));
@@ -706,24 +756,73 @@ function mode(){
   $('del').hidden=!e;$('save').disabled=busy||!ready;
 }
 function reset(){
-  Object.assign(ui,{type:'out',cat:'',isNew:false,editing:null,dateSet:false});
-  for(const i of['amount','note','newCat'])$(i).value='';$('date').value=today();text('err','');fields(true);mode();
+  Object.assign(ui,{type:'out',cat:'',isNew:false,grp:'',newG:false,editing:null,dateSet:false});
+  for(const i of['amount','note','newCat','newGrp'])$(i).value='';$('date').value=today();text('err','');fields(true);mode();
 }
 function settle(){if(!closing)return;clearTimeout(closing);closing=0;$('sheet').hidden=$('scrim').hidden=true;reset()}
 let back=null;
 function openSheet(e,keepFields){
   settle();if(open)return;
-  if(!keepFields){reset();if(e){Object.assign(ui,{type:e.type,cat:e.cat,editing:e.id,dateSet:true});$('amount').value=plain(e.cents);$('note').value=e.note;$('date').value=e.date}}
-  fields(true);mode();back=document.activeElement;open=true;$('app').inert=true;hush(true);
+  if(!keepFields){reset();if(e){Object.assign(ui,{type:e.type,cat:e.cat,grp:e.group,editing:e.id,dateSet:true});$('amount').value=plain(e.cents);$('note').value=e.note;$('date').value=e.date}}
+  fields(true);mode();back=document.activeElement;open=true;$('app').inert=true;$('gsheet').inert=gopen;hush(true);
   $('sheet').hidden=$('scrim').hidden=false;$('fields').scrollTop=0;
   if(e||keepFields)$('sheet').focus({preventScroll:true});else $('amount').focus({preventScroll:true}); // inside the tap, so iPhone shows the keypad
   void $('sheet').offsetHeight;$('sheet').classList.add('on');$('scrim').classList.add('on');
 }
 function closeSheet(){
-  if(!open)return;open=false;$('app').inert=false;document.activeElement?.blur();
+  if(!open)return;open=false;$('app').inert=gopen;$('gsheet').inert=false;document.activeElement?.blur();
   $('sheet').style.transform='';$('sheet').classList.remove('on','drag');$('scrim').classList.remove('on');
   closing=setTimeout(settle,420);window.scrollTo(0,0);
-  (back?.isConnected?back:$('add')).focus({preventScroll:true});
+  (back?.isConnected?back:$(gopen?'gsheet':'add')).focus({preventScroll:true});
+}
+// ---------- the groups sheet. gv.at says what it shows: list (every group), one (a single group), pick (tick entries to add) or name (make or rename).
+let gopen=false,gbusy=false,gclosing=0,gHtml='',gv={at:'list',id:'',ticked:new Set(),max:150};
+const ent=(e,end='',small=e.note,more='')=>`<button type="button" class="ent" data-id="${esc(e.id)}"${more}>${icon(e.cat)}<span>${esc(e.cat)}${small?`<small>${esc(small)}</small>`:''}</span><span class="num ${e.type}">${esc(money(e.type==='in'?e.cents:-e.cents,true))}</span>${end}</button>`;
+const byDay=(l,row)=>{
+  const days=[];for(const e of[...l].sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at)){if(days.at(-1)?.[0].date!==e.date)days.push([]);days.at(-1).push(e)}
+  return days.map(d=>{const n=dayName(d[0].date,'long'),y=d[0].date.slice(0,4);return`<h2>${esc(n+(/\d/.test(n)&&y!==today().slice(0,4)?' '+y:''))}</h2><div class="card">${d.map(row).join('')}</div>`}).join('');
+};
+const wide1=(id,ic,t)=>`<div class="card"><button type="button" class="li" id="${id}"><svg aria-hidden="true"><use href="#i-${ic}"/></svg><span class="lab">${t}</span></button></div>`;
+const loose=()=>entries.filter(e=>e.group!==gv.id).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
+function gdraw(){
+  const all=sumGroups(),g=all.find(x=>x.id===gv.id);if(gv.id&&!g)gv={...gv,at:'list',id:''}; // it was deleted
+  const at=gv.at;let h='';
+  text('gTitle',{list:'Groups',one:g?.name,pick:'Add entries',name:g?'Edit group':'New group'}[at]);
+  text('gBack',at==='list'?'Close':at==='one'?'Groups':'Cancel');$('gEdit').hidden=at!=='one';
+  $('gName').hidden=at!=='name';$('gBody').hidden=at==='name';$('gDel').hidden=!g;$('gact').hidden=at!=='name'&&at!=='pick';
+  if(at==='list'){
+    const sum=x=>x.i>x.o?`<span class="num in">${esc(money(x.i-x.o,true))}</span>`:`<span class="num">${esc(money(x.o-x.i))}</span>`;
+    h=`<div class="card">${all.length?all.map(x=>`<button type="button" class="ent" data-g="${esc(x.id)}"><span class="ico"><svg aria-hidden="true"><use href="#i-group"/></svg></span><span>${esc(x.name)}<small>${count(x.l.length,'entry')}</small></span>${sum(x)}<svg class="go" aria-hidden="true"><use href="#i-right"/></svg></button>`).join('')
+      :`<p class="empty">${gdown?'Your groups can\'t be reached right now. Close this page and open it again':gready?'No groups yet. Make one for a trip or an event, then add entries to see what it cost':'Loading your groups…'}</p>`}</div>`+(gready?wide1('gNew','plus','New group'):'');
+  }else if(at==='one'){
+    const cost=g.o-g.i,big=money(Math.abs(cost));
+    h=`<div class="card hero"><span class="soft">${cost<0?'More came in than was spent':'Total cost'}</span><b id="gBig" class="num" style="--n:${Math.max(8,big.length)}">${esc(big)}</b>${g.i?`<div class="net"><span>Money spent</span><b class="num">${esc(money(g.o))}</b></div><div class="net"><span>Money in</span><b class="num">${esc(money(g.i))}</b></div>`:''}</div>`
+      +wide1('gAdd','plus','Add entries')+(g.l.length?byDay(g.l,e=>ent(e)):'<div class="card"><p class="empty">Nothing in this group yet. Add entries you already have, or choose this group when you make a new one</p></div>');
+  }else if(at==='pick'){
+    const l=loose();for(const i of gv.ticked)if(!l.some(e=>e.id===i))gv.ticked.delete(i);
+    h=l.length?byDay(l.slice(0,gv.max),e=>{const o=groupOf(e.group);return ent(e,'<span class="tick" aria-hidden="true"><svg><use href="#i-tick"/></svg></span>',[e.note,o&&'In '+o.name].filter(Boolean).join(' · '),` role="checkbox" aria-checked="${gv.ticked.has(e.id)}"`)})+(l.length>gv.max?`<div style="height:12px"></div>`+wide1('gMore','list','Show earlier entries'):'')
+      :'<div class="card"><p class="empty">There are no other entries to add</p></div>';
+  }
+  if(at!=='name'&&gHtml!==h)$('gBody').innerHTML=gHtml=h;
+  gmode();
+  if(!open&&document.activeElement===document.body)$('gsheet').focus({preventScroll:true});
+}
+function gmode(){const n=gv.ticked.size;text('gSave',gbusy?'Saving…':gv.at==='pick'?n?'Add '+count(n,'entry'):'Choose entries to add':'Save');$('gSave').disabled=gbusy||!ready||!gready||gv.at==='pick'&&!n}
+function gshow(at,id=gv.id,dir=1){
+  gv={at,id,ticked:new Set(),max:150};text('gErr','');if(at==='name')$('gIn').value=groupOf(id)?.name||'';gdraw();$('gfields').scrollTop=0;
+  if(!calm())$(at==='name'?'gName':'gBody').animate?.([{opacity:0,translate:dir*36+'px 0'},{opacity:1,translate:'0 0'}],{duration:380,easing:'cubic-bezier(.2,.85,.25,1)'});
+  if(at==='name')$('gIn').focus({preventScroll:true});else $('gsheet').focus({preventScroll:true});
+}
+function gback(){if(gv.at==='list')return closeGroups();gshow(gv.at==='one'||!gv.id?'list':'one',gv.at==='one'?'':gv.id,-1)}
+function openGroups(){
+  if(gopen||open)return;clearTimeout(gclosing);gopen=true;$('app').inert=true;hush(true);
+  $('gsheet').hidden=$('gscrim').hidden=false;gv={at:'list',id:'',ticked:new Set(),max:150};text('gErr','');gdraw();$('gfields').scrollTop=0;$('gsheet').focus({preventScroll:true});
+  void $('gsheet').offsetHeight;$('gsheet').classList.add('on');$('gscrim').classList.add('on');
+}
+function closeGroups(){
+  if(!gopen||gbusy)return;gopen=false;$('app').inert=false;document.activeElement?.blur();$('foot').prepend($('toast'));
+  $('gsheet').style.transform='';$('gsheet').classList.remove('on','drag');$('gscrim').classList.remove('on');
+  gclosing=setTimeout(()=>{$('gsheet').hidden=$('gscrim').hidden=true},420);window.scrollTo(0,0);$('grpCard').focus({preventScroll:true});
 }
 // ---------- the message above the bar. The line across its bottom is the timer: when it is full, the message closes.
 let clock=null,leaving=null;
@@ -734,21 +833,21 @@ function hush(now){
   a.onfinish=()=>{t.hidden=true;a.cancel();leaving=null};
 }
 function toast(m,undo){
-  hush(true);text('toastText',m);$('undo').hidden=$('time').hidden=!undo;$('undo').onclick=()=>{hush();undo?.()};$('toast').hidden=false;
+  hush(true);(gopen?$('gsheet'):$('foot')).prepend($('toast'));text('toastText',m);$('undo').hidden=$('time').hidden=!undo;$('undo').onclick=()=>{hush();undo?.()};$('toast').hidden=false;
   if(!calm())$('toast').animate([{scale:.8,translate:'0 34px',opacity:0},{scale:1.03,translate:'0 -4px',opacity:1,offset:.6},{scale:1,translate:'0 0',opacity:1}],{duration:460,easing:'ease-out'});
   clock=$('time').firstElementChild.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:7000,fill:'forwards'});clock.onfinish=()=>hush();
 }
-const oops=()=>{const m='That didn\'t save. Check your connection and try again.';open?text('err',m):toast(m)};
+const oops=()=>{const m='That didn\'t save. Check your connection and try again';open?text('err',m):gopen&&!$('gact').hidden?text('gErr',m):toast(m)};
 
 // ---------- keeping Save above the keyboard
 // iPhone draws its keyboard over the page. Where the page can measure it, the sheet is raised by that much.
 // Inside another page's frame it can't be measured, so there the sheet is raised by a typical keyboard height.
-{
-  const vv=window.visualViewport,touch=matchMedia('(pointer:coarse)'),framed=window!==window.top,sh=$('sheet');
+for(const[sh,g,shut]of[[$('sheet'),$('grab'),closeSheet],[$('gsheet'),$('ggrab'),closeGroups]]){
+  const vv=window.visualViewport,touch=matchMedia('(pointer:coarse)'),framed=window!==window.top;
   let kb=0,last=0,base=innerHeight,since=0,timer;
-  const typing=a=>a?.matches?.('#sheet input:not([type=date])'),picking=a=>a===$('cat')||a===$('date');
+  const typing=a=>sh.contains(a)&&a.matches('input:not([type=date])'),picking=a=>sh.contains(a)&&a.matches('select,[type=date]');
   const fit=()=>{
-    const a=document.activeElement,gap=vv&&vv.scale<1.05?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;
+    const a=document.activeElement,gap=vv&&vv.scale<1.05&&!sh.inert?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;
     if(!typing(a)&&!picking(a))base=innerHeight;
     if(gap>80)kb=last=gap;
     else if(picking(a)){} // stay put while the picker is open
@@ -760,12 +859,12 @@ const oops=()=>{const m='That didn\'t save. Check your connection and try again.
   sh.addEventListener('focusout',()=>setTimeout(fit,60));
   vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);addEventListener('resize',fit);
   // these buttons leave the keyboard where it is, so nothing moves under the finger
-  for(const i of['save','tOut','tIn'])$(i).addEventListener('mousedown',e=>e.preventDefault());
+  for(const b of sh.querySelectorAll('.main,#tOut,#tIn'))b.addEventListener('mousedown',e=>e.preventDefault());
   // pull the top of the sheet down to close it
-  let y0=null,dy=0;const g=$('grab');
+  let y0=null,dy=0;
   g.onpointerdown=e=>{if(e.target.closest('button'))return;y0=e.clientY;dy=0;g.setPointerCapture(e.pointerId);sh.classList.add('drag')};
   g.onpointermove=e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0)/(sh.getBoundingClientRect().width/sh.offsetWidth||1);sh.style.transform=`translateY(${dy}px)`};
-  g.onpointerup=g.onpointercancel=()=>{if(y0===null)return;y0=null;sh.classList.remove('drag');sh.style.transform='';if(dy>90)closeSheet()};
+  g.onpointerup=g.onpointercancel=()=>{if(y0===null)return;y0=null;sh.classList.remove('drag');sh.style.transform='';if(dy>90)shut()};
 }
 
 // ---------- actions
@@ -789,14 +888,15 @@ $('add').onclick=()=>openSheet();
 $('list').onclick=ev=>{const e=entries.find(x=>x.id===ev.target.closest('[data-id]')?.dataset.id);if(e)openSheet(e)};
 $('cancel').onclick=closeSheet;
 $('scrim').onclick=()=>{const a=document.activeElement;if(matchMedia('(pointer:coarse)').matches&&a?.matches('#sheet input'))a.blur();else closeSheet()}; // first tap puts the keyboard away
-$('sheet').onkeydown=e=>{
-  if(e.key==='Escape')return closeSheet();if(e.key!=='Tab')return;
-  const l=[...$('sheet').querySelectorAll('button,input,select')].filter(x=>!x.disabled&&x.offsetParent),a=document.activeElement;
-  if(e.shiftKey&&(a===l[0]||a===$('sheet'))){e.preventDefault();l.at(-1).focus()}else if(!e.shiftKey&&a===l.at(-1)){e.preventDefault();l[0].focus()}
+for(const[sh,shut]of[[$('sheet'),closeSheet],[$('gsheet'),gback]])sh.onkeydown=e=>{
+  if(e.key==='Escape')return shut();if(e.key!=='Tab')return;
+  const l=[...sh.querySelectorAll('button,input,select')].filter(x=>!x.disabled&&x.offsetParent),a=document.activeElement;
+  if(e.shiftKey&&(a===l[0]||a===sh)){e.preventDefault();l.at(-1).focus()}else if(!e.shiftKey&&a===l.at(-1)){e.preventDefault();l[0].focus()}
 };
 for(const[i,t]of[['tOut','out'],['tIn','in']])$(i).onclick=()=>{if(ui.type!==t){ui.type=t;ui.cat='';ui.isNew=false;fields(true)}};
 $('amount').oninput=()=>{text('err','');fields()};
 $('cat').onchange=()=>{const v=$('cat').value;ui.isNew=v==='new';ui.cat=v.startsWith('c:')?v.slice(2):'';text('err','');fields();$('cat').blur();if(ui.isNew)$('newCat').focus()};
+$('grp').onchange=()=>{const v=$('grp').value;ui.newG=v==='new';ui.grp=v.startsWith('g:')?v.slice(2):'';text('err','');fields();$('grp').blur();if(ui.newG)$('newGrp').focus()};
 $('date').oninput=$('date').onchange=()=>{ui.dateSet=!!$('date').value;fields()};
 $('date').onclick=()=>{if(!matchMedia('(pointer:coarse)').matches)try{$('date').showPicker()}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!ui.dateSet&&!ui.editing)$('date').value=today();draw()}});
@@ -804,54 +904,87 @@ $('form').onsubmit=async ev=>{
   ev.preventDefault();if(busy||!ready||!open)return;
   const cents=parseMoney($('amount').value),cat=(ui.isNew?$('newCat').value.trim():ui.cat),date=ui.dateSet||ui.editing?$('date').value||fallback():today();
   const bad=(m,i)=>{text('err',m);if(i)$(i).focus()};
-  if(!cents)return bad('Enter an amount above zero, such as 12.50.','amount');
-  if(!cat)return bad(ui.isNew?'Give your new category a name.':'Choose a category.',ui.isNew?'newCat':null);
+  if(!cents)return bad('Enter an amount above zero, such as 12.50','amount');
+  if(!cat)return bad(ui.isNew?'Give your new category a name':'Choose a category',ui.isNew?'newCat':null);
   const old=ui.editing&&entries.find(e=>e.id===ui.editing);
-  const e=clean(ui.editing||crypto.randomUUID(),{type:ui.type,cents,cat,note:$('note').value.trim(),date,at:old?old.at:Date.now()});
-  if(!e)return bad('Check the date.');
+  const gname=ui.newG?$('newGrp').value.trim():'';
+  if(ui.newG&&!gname)return bad('Give your new group a name','newGrp');
+  if(ui.newG&&!gready)return bad('Your groups are still loading. Try again in a moment');
+  const made=ui.newG&&!sameName(gname)?{id:crypto.randomUUID(),name:gname,at:Date.now()}:null,group=ui.newG?(made||sameName(gname)).id:ui.grp;
+  const e=clean(ui.editing||crypto.randomUUID(),{type:ui.type,cents,cat,note:$('note').value.trim(),date,at:old?old.at:Date.now(),group});
+  if(!e)return bad('Check the date');
   busy=true;mode();text('err','');
-  try{await store.put(e);ui.view=date.slice(0,7);busy=false;closeSheet();draw();
+  try{if(made)await store.putG(made);await store.put(e);if(!gopen)ui.view=date.slice(0,7);busy=false;closeSheet();draw();
     const what=money(cents)+(e.type==='in'?' in, ':' on ')+cat;
-    toast(old?'Changes saved.':'Added '+what+'.',()=>(old?store.put(old):store.del(e.id)).catch(oops));
+    toast(old?'Changes saved':'Added '+what,async()=>{try{await(old?store.put(old):store.del(e.id));if(made&&!entries.some(x=>x.group===made.id&&x.id!==e.id))await store.delG(made.id)}catch{oops()}});
   }catch{busy=false;mode();oops()}
 };
-$('del').onclick=async()=>{const e=entries.find(x=>x.id===ui.editing);if(!e||busy||!ready||!open)return;busy=true;mode();try{await store.del(e.id);busy=false;closeSheet();toast('Entry deleted.',()=>store.put(e).catch(oops))}catch{busy=false;mode();oops()}};
-const saveSet=s=>ready?store.set({...settings,...s}).catch(oops):toast('Your entries are still loading.');
-$('goalIn').onchange=()=>{const t=$('goalIn').value.trim(),c=t?parseMoney(t):0;if(c===null)return toast('Enter the goal as a number, such as 200.');saveSet({goal:c})};
+$('del').onclick=async()=>{const e=entries.find(x=>x.id===ui.editing);if(!e||busy||!ready||!open)return;busy=true;mode();try{await store.del(e.id);busy=false;closeSheet();toast('Entry deleted',()=>store.put(e).catch(oops))}catch{busy=false;mode();oops()}};
+$('grpCard').onclick=openGroups;$('gBack').onclick=()=>gbusy||gback();$('gEdit').onclick=()=>gshow('name');
+$('gscrim').onclick=()=>{const a=document.activeElement;if(matchMedia('(pointer:coarse)').matches&&a===$('gIn'))a.blur();else closeGroups()};
+$('gBody').onclick=ev=>{
+  const b=ev.target.closest('button');if(!b||gbusy)return;
+  if(b.dataset.g)return gshow('one',b.dataset.g);if(b.id==='gNew')return gshow('name','');if(b.id==='gAdd')return gshow('pick');if(b.id==='gMore'){gv.max+=150;return gdraw()}
+  const e=entries.find(x=>x.id===b.dataset.id);if(!e)return;if(gv.at!=='pick')return openSheet(e);
+  const on=!gv.ticked.has(e.id);on?gv.ticked.add(e.id):gv.ticked.delete(e.id);b.setAttribute('aria-checked',on);text('gErr','');gmode();
+};
+$('gIn').oninput=()=>text('gErr','');$('newGrp').oninput=()=>text('err','');
+$('gform').onsubmit=async ev=>{
+  ev.preventDefault();if(gbusy||!ready||!gready||!gopen)return;const old=groupOf(gv.id);
+  if(gv.at==='name'){
+    const name=$('gIn').value.trim(),bad=m=>{text('gErr',m);$('gIn').focus()};
+    if(!name)return bad('Give your group a name');if(sameName(name,gv.id))return bad('You already have a group with that name');
+    const g=old?{...old,name}:{id:crypto.randomUUID(),name,at:Date.now()};gbusy=true;gmode();
+    try{await store.putG(g);groups=[...groups.filter(x=>x.id!==g.id),g];gbusy=false;gshow('one',g.id,old?-1:1)}catch{gbusy=false;gmode();oops()}
+  }else if(gv.at==='pick'&&gv.ticked.size&&old){
+    const l=entries.filter(e=>gv.ticked.has(e.id)),done=[];gbusy=true;gmode();
+    try{for(const e of l){await store.put({...e,group:old.id});done.push(e)}gbusy=false;gshow('one',old.id,-1);
+      toast('Added '+count(l.length,'entry')+' to '+old.name,async()=>{try{for(const e of done)await store.put(e)}catch{oops()}});
+    }catch{gbusy=false;gdraw();text('gErr',done.length?'Added '+done.length+' of '+l.length+'. Try again to finish':'That didn\'t save. Check your connection and try again')}
+  }
+};
+$('gDel').onclick=async()=>{ // the entries stay as they are, so Undo brings the group back whole
+  const g=groupOf(gv.id);if(!g||gbusy||!ready)return;gbusy=true;gmode();
+  try{await store.delG(g.id);groups=groups.filter(x=>x.id!==g.id);gbusy=false;gshow('list','',-1);toast('Group deleted. Its entries are kept',()=>store.putG(g).catch(oops))}catch{gbusy=false;gmode();oops()}
+};
+const saveSet=s=>ready?store.set({...settings,...s}).catch(oops):toast('Your entries are still loading');
+$('goalIn').onchange=()=>{const t=$('goalIn').value.trim(),c=t?parseMoney(t):0;if(c===null)return toast('Enter the goal as a number, such as 200');saveSet({goal:c})};
 $('cur').onchange=()=>saveSet({currency:$('cur').value});
 $('avg').onchange=()=>saveSet({avg:+$('avg').value});
 
 // ---------- backup
 async function saveFile(filename,data){
   if(!window.claude?.use){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click();return}
-  const d=await dl;if(!d)return toast('Files can\'t be saved from here. Try a web browser.');
-  try{await d.save({filename,data})}catch(e){if(e?.code!=='declined')toast('The file couldn\'t be saved. Try again, or use a web browser.')}
+  const d=await dl;if(!d)return toast('Files can\'t be saved from here. Try a web browser');
+  try{await d.save({filename,data})}catch(e){if(e?.code!=='declined')toast('The file couldn\'t be saved. Try again, or use a web browser')}
 }
 const dl=window.claude?.use?window.claude.use('downloads').catch(()=>null):null;
-$('bk').onclick=()=>ready&&saveFile('budget-backup-'+today()+'.json',JSON.stringify({app:'budget-tracker',version:1,settings,entries},null,1));
+$('bk').onclick=()=>ready&&saveFile('budget-backup-'+today()+'.json',JSON.stringify({app:'budget-tracker',version:1,settings,groups,entries},null,1));
 $('csv').onclick=()=>{
   if(!ready)return;const q=s=>{s=String(s);if(/^[=+\-@\t]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
-  const r=[...entries].sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at).map(e=>[e.date,e.type==='in'?'Money in':'Money spent',q(e.cat),q(e.note),plain(e.cents)].join(','));
-  saveFile('budget-'+today()+'.csv','\ufeffDate,Type,Category,Note,Amount\r\n'+r.join('\r\n'));
+  const r=[...entries].sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at).map(e=>[e.date,e.type==='in'?'Money in':'Money spent',q(e.cat),q(e.note),plain(e.cents),q(groupOf(e.group)?.name||'')].join(','));
+  saveFile('budget-'+today()+'.csv','\ufeffDate,Type,Category,Note,Amount,Group\r\n'+r.join('\r\n'));
 };
 $('rs').onclick=()=>ready&&$('file').click();
 $('file').onchange=async()=>{
   const f=$('file').files[0];$('file').value='';if(!f)return;
-  let l;try{const j=JSON.parse(await f.text());l=j.app==='budget-tracker'?j.entries.map(e=>clean(String(e?.id),e)).filter(Boolean):null}catch{}
-  if(!l)return toast('That isn\'t a backup file from this app.');
-  const have=new Set(entries.map(e=>e.id)),add=l.filter(e=>!have.has(e.id));let n=0;
-  try{for(const e of add){await store.put(e);n++}toast(n?n+(n===1?' entry':' entries')+' restored.':'Everything in that backup is already here.')}catch{toast('Restored '+n+' of '+add.length+'. Try again to finish.')}
+  let l,gl=[];try{const j=JSON.parse(await f.text());l=j.app==='budget-tracker'?j.entries.map(e=>clean(String(e?.id),e)).filter(Boolean):null;if(l&&Array.isArray(j.groups))gl=j.groups.map(g=>cleanG(String(g?.id),g)).filter(Boolean)}catch{}
+  if(!l)return toast('That isn\'t a backup file from this app');
+  if(gl.length&&!gready)return toast('Your groups are still loading. Try again in a moment');
+  const have=new Set(entries.map(e=>e.id)),add=l.filter(e=>!have.has(e.id)),newG=gl.filter(g=>!groupOf(g.id)&&!sameName(g.name));let n=0;
+  for(const g of gl){const s=!groupOf(g.id)&&sameName(g.name);if(s)for(const e of add)if(e.group===g.id)e.group=s.id} // a group made again under the same name
+  try{for(const g of newG)await store.putG(g);for(const e of add){await store.put(e);n++}toast(n?n+(n===1?' entry':' entries')+' restored':newG.length?count(newG.length,'group')+' restored':'Everything in that backup is already here')}catch{toast('Restored '+n+' of '+add.length+'. Try again to finish')}
 };
 
 // ---------- start, putting back anything half typed if the page was updated
 function start(d){
   $('date').value=today();const f=d?.f,half=d?.ui&&(d.open??!!f?.amount);
   if(d?.ui?.view)ui.view=d.ui.view;if(d?.ui?.tp)ui.tp=d.ui.tp;
-  if(half){Object.assign(ui,d.ui);for(const i of['amount','note','newCat'])$(i).value=f?.[i]||'';if(ui.dateSet)$('date').value=f?.date||today()}
+  if(half){Object.assign(ui,d.ui);for(const i of['amount','note','newCat','newGrp'])$(i).value=f?.[i]||'';if(ui.dateSet)$('date').value=f?.date||today()}
   go(TABS.includes(d?.tab)?d.tab:'home',true);settled();mode();draw();connect();if(half)openSheet(null,true);
 }
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({ui,tab,open,f:{amount:$('amount').value,note:$('note').value,newCat:$('newCat').value,date:$('date').value}}));
+hot?.snapshot?.(()=>({ui,tab,open,f:{amount:$('amount').value,note:$('note').value,newCat:$('newCat').value,newGrp:$('newGrp').value,date:$('date').value}}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
