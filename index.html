@@ -617,6 +617,19 @@ pager.addEventListener('touchstart',()=>{touching=true;aim=false},{passive:true}
 for(const n of['touchend','touchcancel'])pager.addEventListener(n,e=>{if(!e.touches.length){touching=false;rest()}},{passive:true});
 new ResizeObserver(()=>{if(pager.clientWidth!==wide){wide=pager.clientWidth;pager.scrollTo({left:TABS.indexOf(tab)*wide,behavior:'instant'})}}).observe(pager);
 {const h=()=>$('app').style.setProperty('--head',$('head').offsetHeight+'px');h();new ResizeObserver(h).observe($('head'))}
+// ---------- after a rotation, iPhone can leave the hidden page behind the app shifted by the height of the clock strip.
+// The app is drawn in the right place, but taps land lower than the finger. Moving that page by 1px and back lines them up again.
+// It is done a few times because the shift can appear at any point while the rotation settles. Only needed when opened from the Home Screen.
+if(document.documentElement.classList.contains('installed')){
+  const root=document.documentElement;let timers=[];
+  const align=()=>{
+    if(document.activeElement?.matches?.('input,select')||(window.visualViewport?.scale||1)>1.05)return; // leave the page alone while the keyboard is up
+    root.style.height='calc(100% + 1px)';window.scrollTo(0,1); // a page already at 0 ignores being sent to 0, so it has to move first
+    requestAnimationFrame(()=>{window.scrollTo(0,0);root.style.height=''});
+  };
+  const turned=()=>{timers.forEach(clearTimeout);timers=[0,100,250,450,700,1000,1500].map(ms=>setTimeout(align,ms))};
+  addEventListener('orientationchange',turned);matchMedia('(orientation:portrait)').addEventListener?.('change',turned);
+}
 { // a mouse can drag the page sideways too
   let d=null;
   pager.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.button&&!e.target.closest('#chart,#pace.can #paceG,input,select'))d={x:e.clientX,y:e.clientY,s:pager.scrollLeft,k:pager.getBoundingClientRect().width/pager.clientWidth,at:e.timeStamp,on:false}});
