@@ -56,6 +56,8 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M4 14.500h16M10 5v14"/></symbol>
 <symbol id="i-bin" viewBox="0 0 24 24"><path d="M5 7h14M9.500 7V4.500h5V7M7 7l.8 13h8.400L17 7M10.500 11v5M13.500 11v5"/></symbol>
 <symbol id="i-group" viewBox="0 0 24 24"><path d="M4 7.500A1.500 1.500 0 0 1 5.500 6h4l2 2.500h7A1.500 1.500 0 0 1 20 10v7.500a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 17.500z"/></symbol>
+<symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
 <symbol id="i-tick" viewBox="0 0 24 24"><path d="M6 12.500l4 4 8-9" stroke-width="3"/></symbol>
 </svg>
 
@@ -313,6 +315,9 @@ body{display:grid;place-items:center;background:light-dark(#d9d9de,#1a1a1c)}
 .rows .li+.li::before{display:block}.rows .li:first-child::before{display:none}
 :is(#del,#gDel){width:100%;margin-top:12px;border-radius:25px;background:light-dark(#ffffffb8,#7676802e);min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:500}:is(#del,#gDel) svg{width:20px;height:20px}
 :is(#act,#gact){padding:6px 16px 12px;flex:none}:is(#err,#gErr){font-weight:600;font-size:15px;text-align:center;padding:2px 0 8px}:is(#err,#gErr):empty{display:none}
+/* the search bar over Add entries. It stays put while the entries scroll under it. */
+#gFind{display:flex;align-items:center;gap:8px;flex:none;margin:10px 16px 0;padding-left:14px;min-height:46px;border-radius:23px;background:light-dark(#ffffffb8,#7676802e)}#gFind svg{width:20px;height:20px;color:var(--soft)}#gFind:focus-within>svg{color:var(--link)}
+#gQ{flex:1;border:0;background:none;padding:0;outline:0;caret-color:var(--link)}#gQ::placeholder{color:var(--soft);opacity:1}#gClear{width:44px;display:grid;place-items:center;flex:none}
 /* Groups: the same kind of sheet, always full height so it stays still when you move around inside it. */
 #gsheet{height:100%}#gfields{flex:1;padding-top:10px;padding-bottom:24px}#ggrab{grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr);gap:8px}
 #gBody>h2:first-child{margin-top:4px}#gTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gEdit{grid-column:3;grid-row:1;justify-self:end;padding:0 8px;margin-right:-4px;color:var(--link)}
@@ -326,6 +331,7 @@ body{display:grid;place-items:center;background:light-dark(#d9d9de,#1a1a1c)}
 <div id="gsheet" role="dialog" aria-modal="true" aria-labelledby="gTitle" tabindex="-1" hidden>
 <form id="gform" novalidate>
   <div id="ggrab"><button type="button" id="gBack">Close</button><h2 id="gTitle">Groups</h2><button type="button" id="gEdit">Edit</button></div>
+  <div id="gFind" hidden><svg aria-hidden="true"><use href="#i-find"/></svg><input id="gQ" aria-label="Search entries by note or category" enterkeyhint="search" autocomplete="off" maxlength="80" placeholder="Search"><button type="button" id="gClear" aria-label="Clear search" hidden><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div id="gfields">
     <div id="gBody"></div>
     <div id="gName" hidden><div class="rows"><div class="li"><label for="gIn">Name</label><input id="gIn" maxlength="30" autocomplete="off" placeholder="e.g Holiday"></div></div>
@@ -783,13 +789,14 @@ const byDay=(l,row)=>{
   return days.map(d=>{const n=dayName(d[0].date,'long'),y=d[0].date.slice(0,4);return`<h2>${esc(n+(/\d/.test(n)&&y!==today().slice(0,4)?' '+y:''))}</h2><div class="card">${d.map(row).join('')}</div>`}).join('');
 };
 const wide1=(id,ic,t)=>`<div class="card"><button type="button" class="li" id="${id}"><svg aria-hidden="true"><use href="#i-${ic}"/></svg><span class="lab">${t}</span></button></div>`;
+const flat=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase(); // so cafe finds Café
 const loose=()=>entries.filter(e=>e.group!==gv.id).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
 function gdraw(){
   const all=sumGroups(),g=all.find(x=>x.id===gv.id);if(gv.id&&!g)gv={...gv,at:'list',id:''}; // it was deleted
   const at=gv.at;let h='';
   text('gTitle',{list:'Groups',one:g?.name,pick:'Add entries',name:g?'Edit group':'New group'}[at]);
   text('gBack',at==='list'?'Close':at==='one'?'Groups':'Cancel');$('gEdit').hidden=at!=='one';
-  $('gName').hidden=at!=='name';$('gBody').hidden=at==='name';$('gDel').hidden=!g;$('gact').hidden=at!=='name'&&at!=='pick';
+  $('gName').hidden=at!=='name';$('gBody').hidden=at==='name';$('gDel').hidden=!g;$('gact').hidden=at!=='name'&&at!=='pick';$('gFind').hidden=at!=='pick';
   if(at==='list'){
     const sum=x=>`<span class="num${x.i>x.o?' in':''}">${esc(money(x.i-x.o,true))}</span>`;
     h=`<div class="card">${all.length?all.map(x=>`<button type="button" class="ent" data-g="${esc(x.id)}"><span class="ico"><svg aria-hidden="true"><use href="#i-group"/></svg></span><span>${esc(x.name)}<small>${count(x.l.length,'entry')}</small></span>${sum(x)}<svg class="go" aria-hidden="true"><use href="#i-right"/></svg></button>`).join('')
@@ -799,9 +806,11 @@ function gdraw(){
     h=`<div class="card hero"><span class="soft">Net</span><b id="gBig" class="num" style="--n:${Math.max(8,big.length)}">${esc(big)}</b>${g.i?`<div class="net"><span>Money spent</span><b class="num">${esc(money(g.o))}</b></div><div class="net"><span>Money in</span><b class="num">${esc(money(g.i))}</b></div>`:''}</div>`
       +wide1('gAdd','plus','Add entries')+(g.l.length?byDay(g.l,e=>ent(e)):'<div class="card"><p class="empty">Nothing in this group yet. Add entries you already have, or choose this group when you make a new one</p></div>');
   }else if(at==='pick'){
-    const l=loose();for(const i of gv.ticked)if(!l.some(e=>e.id===i))gv.ticked.delete(i);
+    const every=loose(),ids=new Set(every.map(e=>e.id));for(const i of gv.ticked)if(!ids.has(i))gv.ticked.delete(i); // ticks are kept while searching
+    const q=flat($('gQ').value).split(/\s+/).filter(Boolean),l=q.length?every.filter(e=>{const t=flat(e.note+' '+e.cat);return q.every(w=>t.includes(w))}):every; // every word has to be there, in any order
+    $('gFind').hidden=!every.length;$('gClear').hidden=!$('gQ').value;
     h=l.length?byDay(l.slice(0,gv.max),e=>{const o=groupOf(e.group);return ent(e,'<span class="tick" aria-hidden="true"><svg><use href="#i-tick"/></svg></span>',[e.note,o&&'In '+o.name].filter(Boolean).join(' · '),` role="checkbox" aria-checked="${gv.ticked.has(e.id)}"`)})+(l.length>gv.max?`<div style="height:12px"></div>`+wide1('gMore','list','Show earlier entries'):'')
-      :'<div class="card"><p class="empty">There are no other entries to add</p></div>';
+      :`<div class="card"><p class="empty">${every.length?'No entries found':'There are no other entries to add'}</p></div>`;
   }
   if(at!=='name'&&gHtml!==h)$('gBody').innerHTML=gHtml=h;
   gmode();
@@ -809,7 +818,7 @@ function gdraw(){
 }
 function gmode(){const n=gv.ticked.size;text('gSave',gbusy?'Saving…':gv.at==='pick'?n?'Add '+count(n,'entry'):'Choose entries to add':'Save');$('gSave').disabled=gbusy||!ready||!gready||gv.at==='pick'&&!n}
 function gshow(at,id=gv.id,dir=1){
-  gv={at,id,ticked:new Set(),max:150};text('gErr','');if(at==='name')$('gIn').value=groupOf(id)?.name||'';gdraw();$('gfields').scrollTop=0;
+  gv={at,id,ticked:new Set(),max:150};text('gErr','');$('gQ').value='';if(at==='name')$('gIn').value=groupOf(id)?.name||'';gdraw();$('gfields').scrollTop=0;
   if(!calm())$(at==='name'?'gName':'gBody').animate?.([{opacity:0,translate:dir*36+'px 0'},{opacity:1,translate:'0 0'}],{duration:380,easing:'cubic-bezier(.2,.85,.25,1)'});
   if(at==='name')$('gIn').focus({preventScroll:true});else $('gsheet').focus({preventScroll:true});
 }
@@ -921,13 +930,17 @@ $('form').onsubmit=async ev=>{
 };
 $('del').onclick=async()=>{const e=entries.find(x=>x.id===ui.editing);if(!e||busy||!ready||!open)return;busy=true;mode();try{await store.del(e.id);busy=false;closeSheet();toast('Entry deleted',()=>store.put(e).catch(oops))}catch{busy=false;mode();oops()}};
 $('grpCard').onclick=openGroups;$('gBack').onclick=()=>gbusy||gback();$('gEdit').onclick=()=>gshow('name');
-$('gscrim').onclick=()=>{const a=document.activeElement;if(matchMedia('(pointer:coarse)').matches&&a===$('gIn'))a.blur();else closeGroups()};
+$('gscrim').onclick=()=>{const a=document.activeElement;if(matchMedia('(pointer:coarse)').matches&&a?.matches('#gsheet input'))a.blur();else closeGroups()};
 $('gBody').onclick=ev=>{
   const b=ev.target.closest('button');if(!b||gbusy)return;
   if(b.dataset.g)return gshow('one',b.dataset.g);if(b.id==='gNew')return gshow('name','');if(b.id==='gAdd')return gshow('pick');if(b.id==='gMore'){gv.max+=150;return gdraw()}
   const e=entries.find(x=>x.id===b.dataset.id);if(!e)return;if(gv.at!=='pick')return openSheet(e);
   const on=!gv.ticked.has(e.id);on?gv.ticked.add(e.id):gv.ticked.delete(e.id);b.setAttribute('aria-checked',on);text('gErr','');gmode();
 };
+const find=()=>{gv.max=150;gdraw();$('gfields').scrollTop=0};
+$('gQ').oninput=find;$('gClear').onclick=()=>{$('gQ').value='';find();$('gQ').focus({preventScroll:true})};
+$('gQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('gQ').blur()}else if(e.key==='Escape'&&$('gQ').value){e.stopPropagation();$('gClear').click()}}; // Enter only puts the keyboard away, it doesn't add anything
+$('gfields').addEventListener('touchmove',()=>{if(document.activeElement===$('gQ'))$('gQ').blur()},{passive:true}); // scrolling the results puts the keyboard away
 $('gIn').oninput=()=>text('gErr','');$('newGrp').oninput=()=>text('err','');
 $('gform').onsubmit=async ev=>{
   ev.preventDefault();if(gbusy||!ready||!gready||!gopen)return;const old=groupOf(gv.id);
