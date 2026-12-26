@@ -153,6 +153,8 @@ body{display:grid;place-items:center;background:light-dark(#d9d9de,#1a1a1c)}
 .installed,.installed body,.installed #app{background-color:var(--edge)}
 .installed #glow{background:linear-gradient(var(--edge),transparent 130px),radial-gradient(130% 48% at 50% -6%,light-dark(#5aa6ff80,#0a6fff70),light-dark(#5aa6ff38,#0a5ee038) 52%,transparent),var(--bg)}
 .installed #head::before{background:linear-gradient(var(--edge),color-mix(in srgb,var(--edge) 70%,transparent) 50px)}.installed #head.under::before{opacity:1}
+/* iPhone also blurs a little way below its strip, so the title starts lower, with room to spare when "Back to Current Month" lifts it. */
+@media(orientation:portrait){.installed #top{padding-top:calc(24px + env(safe-area-inset-top,0px))}}
 .installed #scrim{background:linear-gradient(transparent,light-dark(#00000040,#00000073) 80px)}
 .installed body::after{content:"";position:fixed;inset:0 0 auto;height:12px;background:var(--edge);-webkit-background-clip:text;background-clip:text;pointer-events:none}
 </style>
