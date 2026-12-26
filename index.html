@@ -328,7 +328,7 @@ body{display:grid;place-items:center;background:light-dark(#d9d9de,#1a1a1c)}
   <div id="ggrab"><button type="button" id="gBack">Close</button><h2 id="gTitle">Groups</h2><button type="button" id="gEdit">Edit</button></div>
   <div id="gfields">
     <div id="gBody"></div>
-    <div id="gName" hidden><div class="rows"><div class="li"><label for="gIn">Name</label><input id="gIn" maxlength="30" autocomplete="off" placeholder="Such as Skiing"></div></div>
+    <div id="gName" hidden><div class="rows"><div class="li"><label for="gIn">Name</label><input id="gIn" maxlength="30" autocomplete="off" placeholder="e.g Holiday"></div></div>
     <button type="button" id="gDel"><svg><use href="#i-bin"/></svg>Delete group</button></div>
   </div>
   <div id="gact" hidden><p id="gErr" role="alert"></p><button class="main" id="gSave">Save</button></div>
@@ -791,12 +791,12 @@ function gdraw(){
   text('gBack',at==='list'?'Close':at==='one'?'Groups':'Cancel');$('gEdit').hidden=at!=='one';
   $('gName').hidden=at!=='name';$('gBody').hidden=at==='name';$('gDel').hidden=!g;$('gact').hidden=at!=='name'&&at!=='pick';
   if(at==='list'){
-    const sum=x=>x.i>x.o?`<span class="num in">${esc(money(x.i-x.o,true))}</span>`:`<span class="num">${esc(money(x.o-x.i))}</span>`;
+    const sum=x=>`<span class="num${x.i>x.o?' in':''}">${esc(money(x.i-x.o,true))}</span>`;
     h=`<div class="card">${all.length?all.map(x=>`<button type="button" class="ent" data-g="${esc(x.id)}"><span class="ico"><svg aria-hidden="true"><use href="#i-group"/></svg></span><span>${esc(x.name)}<small>${count(x.l.length,'entry')}</small></span>${sum(x)}<svg class="go" aria-hidden="true"><use href="#i-right"/></svg></button>`).join('')
       :`<p class="empty">${gdown?'Your groups can\'t be reached right now. Close this page and open it again':gready?'No groups yet. Make one for a trip or an event, then add entries to see what it cost':'Loading your groups…'}</p>`}</div>`+(gready?wide1('gNew','plus','New group'):'');
   }else if(at==='one'){
-    const cost=g.o-g.i,big=money(Math.abs(cost));
-    h=`<div class="card hero"><span class="soft">${cost<0?'More came in than was spent':'Total cost'}</span><b id="gBig" class="num" style="--n:${Math.max(8,big.length)}">${esc(big)}</b>${g.i?`<div class="net"><span>Money spent</span><b class="num">${esc(money(g.o))}</b></div><div class="net"><span>Money in</span><b class="num">${esc(money(g.i))}</b></div>`:''}</div>`
+    const big=money(g.i-g.o,true);
+    h=`<div class="card hero"><span class="soft">Net</span><b id="gBig" class="num" style="--n:${Math.max(8,big.length)}">${esc(big)}</b>${g.i?`<div class="net"><span>Money spent</span><b class="num">${esc(money(g.o))}</b></div><div class="net"><span>Money in</span><b class="num">${esc(money(g.i))}</b></div>`:''}</div>`
       +wide1('gAdd','plus','Add entries')+(g.l.length?byDay(g.l,e=>ent(e)):'<div class="card"><p class="empty">Nothing in this group yet. Add entries you already have, or choose this group when you make a new one</p></div>');
   }else if(at==='pick'){
     const l=loose();for(const i of gv.ticked)if(!l.some(e=>e.id===i))gv.ticked.delete(i);
