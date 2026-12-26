@@ -249,7 +249,6 @@ body{display:grid;place-items:center;background:light-dark(#d9d9de,#1a1a1c)}
     <button class="li" id="rs"><svg><use href="#i-rest"/></svg><span class="lab">Restore a backup</span></button>
     <button class="li" id="csv"><svg><use href="#i-grid"/></svg><span class="lab">Save as spreadsheet</span></button>
   </div>
-  <p id="ver" class="soft" style="font-size:13px;text-align:center;margin-top:20px">Version 2</p>
   <input type="file" id="file" accept=".json,application/json" hidden>
 </section></div>
 </main>
@@ -623,7 +622,7 @@ new ResizeObserver(()=>{if(pager.clientWidth!==wide){wide=pager.clientWidth;page
 // ---------- after a rotation, iPhone can leave the page behind the app shifted by the height of the clock strip (see .installed #app).
 // place: moves the app by the same amount, so it still fills the screen. nudge: sends the page back to the start.
 if(document.documentElement.classList.contains('installed')){
-  const root=document.documentElement,vv=window.visualViewport,box=$('app').style,seen=[];let timers=[];
+  const root=document.documentElement,vv=window.visualViewport,box=$('app').style;let timers=[];
   const off=()=>Math.round(vv?vv.pageTop:window.scrollY),busyKeys=()=>document.activeElement?.matches?.('input,select')||(vv?.scale||1)>1.05; // leave the page alone while the keyboard is up
   const place=()=>{if(busyKeys())return;const o=off();box.top=o?o+'px':'';box.bottom=o?-o+'px':''};
   const nudge=()=>{ // a page that thinks it is already at 0 ignores being sent to 0, so it has to move by 1px first
@@ -631,11 +630,10 @@ if(document.documentElement.classList.contains('installed')){
     requestAnimationFrame(()=>{window.scrollTo(0,0);root.style.height='';place()});
   };
   const check=turn=>{
-    timers.forEach(clearTimeout);if(turn)seen.length=0;
+    timers.forEach(clearTimeout);
     timers=[0,60,150,300,500,800,1200,2000,3000].map(ms=>setTimeout(()=>{
-      if(busyKeys())return;const o=off();seen.push(o+'/'+Math.round(window.scrollY));place();
+      if(busyKeys())return;const o=off();place();
       if(o||window.scrollY||turn&&(ms===500||ms===1200))nudge();
-      text('ver','Version 2. Rotation check: '+seen.slice(-9).join(' '));
     },ms));
   };
   addEventListener('orientationchange',()=>check(true));addEventListener('resize',()=>check(true));vv?.addEventListener('resize',()=>check());
