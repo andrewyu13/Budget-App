@@ -155,6 +155,8 @@ body{display:grid;place-items:center;background:light-dark(#d9d9de,#1a1a1c)}
 .installed #head::before{background:linear-gradient(var(--edge),color-mix(in srgb,var(--edge) 70%,transparent) 50px)}.installed #head.under::before{opacity:1}
 /* iPhone also blurs a little way below its strip, so the title starts lower, with room to spare when "Back to Current Month" lifts it. */
 @media(orientation:portrait){.installed #top{padding-top:calc(24px + env(safe-area-inset-top,0px))}}
+/* Not position:fixed here: after a rotation iPhone can draw fixed things in one place and feel for taps in another. */
+.installed #app{position:absolute}
 .installed #scrim{background:linear-gradient(transparent,light-dark(#00000040,#00000073) 80px)}
 .installed body::after{content:"";position:fixed;inset:0 0 auto;height:12px;background:var(--edge);-webkit-background-clip:text;background-clip:text;pointer-events:none}
 </style>
@@ -247,6 +249,7 @@ body{display:grid;place-items:center;background:light-dark(#d9d9de,#1a1a1c)}
     <button class="li" id="rs"><svg><use href="#i-rest"/></svg><span class="lab">Restore a backup</span></button>
     <button class="li" id="csv"><svg><use href="#i-grid"/></svg><span class="lab">Save as spreadsheet</span></button>
   </div>
+  <p id="ver" class="soft" style="font-size:13px;text-align:center;margin-top:20px">Version 2</p>
   <input type="file" id="file" accept=".json,application/json" hidden>
 </section></div>
 </main>
@@ -617,18 +620,26 @@ pager.addEventListener('touchstart',()=>{touching=true;aim=false},{passive:true}
 for(const n of['touchend','touchcancel'])pager.addEventListener(n,e=>{if(!e.touches.length){touching=false;rest()}},{passive:true});
 new ResizeObserver(()=>{if(pager.clientWidth!==wide){wide=pager.clientWidth;pager.scrollTo({left:TABS.indexOf(tab)*wide,behavior:'instant'})}}).observe(pager);
 {const h=()=>$('app').style.setProperty('--head',$('head').offsetHeight+'px');h();new ResizeObserver(h).observe($('head'))}
-// ---------- after a rotation, iPhone can leave the hidden page behind the app shifted by the height of the clock strip.
-// The app is drawn in the right place, but taps land lower than the finger. Moving that page by 1px and back lines them up again.
-// It is done a few times because the shift can appear at any point while the rotation settles. Only needed when opened from the Home Screen.
+// ---------- after a rotation, iPhone can leave the page behind the app shifted by the height of the clock strip (see .installed #app).
+// place: moves the app by the same amount, so it still fills the screen. nudge: sends the page back to the start.
 if(document.documentElement.classList.contains('installed')){
-  const root=document.documentElement;let timers=[];
-  const align=()=>{
-    if(document.activeElement?.matches?.('input,select')||(window.visualViewport?.scale||1)>1.05)return; // leave the page alone while the keyboard is up
-    root.style.height='calc(100% + 1px)';window.scrollTo(0,1); // a page already at 0 ignores being sent to 0, so it has to move first
-    requestAnimationFrame(()=>{window.scrollTo(0,0);root.style.height=''});
+  const root=document.documentElement,vv=window.visualViewport,box=$('app').style,seen=[];let timers=[];
+  const off=()=>Math.round(vv?vv.pageTop:window.scrollY),busyKeys=()=>document.activeElement?.matches?.('input,select')||(vv?.scale||1)>1.05; // leave the page alone while the keyboard is up
+  const place=()=>{if(busyKeys())return;const o=off();box.top=o?o+'px':'';box.bottom=o?-o+'px':''};
+  const nudge=()=>{ // a page that thinks it is already at 0 ignores being sent to 0, so it has to move by 1px first
+    root.style.height='calc(100% + 1px)';window.scrollTo(0,1);
+    requestAnimationFrame(()=>{window.scrollTo(0,0);root.style.height='';place()});
   };
-  const turned=()=>{timers.forEach(clearTimeout);timers=[0,100,250,450,700,1000,1500].map(ms=>setTimeout(align,ms))};
-  addEventListener('orientationchange',turned);matchMedia('(orientation:portrait)').addEventListener?.('change',turned);
+  const check=turn=>{
+    timers.forEach(clearTimeout);if(turn)seen.length=0;
+    timers=[0,60,150,300,500,800,1200,2000,3000].map(ms=>setTimeout(()=>{
+      if(busyKeys())return;const o=off();seen.push(o+'/'+Math.round(window.scrollY));place();
+      if(o||window.scrollY||turn&&(ms===500||ms===1200))nudge();
+      text('ver','Version 2. Rotation check: '+seen.slice(-9).join(' '));
+    },ms));
+  };
+  addEventListener('orientationchange',()=>check(true));addEventListener('resize',()=>check(true));vv?.addEventListener('resize',()=>check());
+  vv?.addEventListener('scroll',place);addEventListener('scroll',place);
 }
 { // a mouse can drag the page sideways too
   let d=null;
